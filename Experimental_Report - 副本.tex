@@ -1,0 +1,927 @@
+\documentclass[supercite]{Experimental_Report}
+
+\title{~~~~~~数据结构实验~~~~~~}
+\author{王羽喆}
+%\coauthor{张三、李四}
+\school{计算机科学与技术学院}
+\classnum{计算机类2405班}
+\stunum{U202414672}
+%\costunum{U202115631、U202115631}
+\instructor{袁凌} % 该系列实验报告模板由华科大计院教师陈加忠制作
+\date{2025年6月9日}
+
+\usepackage{algorithm, multirow}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{framed}
+\usepackage{mathtools}
+\usepackage{subcaption}
+\usepackage{xltxtra} %提供了针对XeTeX的改进并且加入了XeTeX的LOGO, 自动调用xunicode宏包(提供Unicode字符宏)
+\usepackage{bm}
+\usepackage{tikz}
+\usepackage{tikzscale}
+\usepackage{pgfplots}
+%\usepackage{enumerate}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun} % 设置中文字体为宋体
+
+\pgfplotsset{compat=1.16}
+
+\newcommand{\cfig}[3]{
+  \begin{figure}[htb]
+    \centering
+    \includegraphics[width=#2\textwidth]{images/#1.tikz}
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}
+}
+
+\newcommand{\sfig}[3]{
+  \begin{subfigure}[b]{#2\textwidth}
+    \includegraphics[width=\textwidth]{images/#1.tikz}
+    \caption{#3}
+    \label{fig:#1}
+  \end{subfigure}
+}
+
+\newcommand{\xfig}[3]{
+  \begin{figure}[htb]
+    \centering
+    #3
+    \caption{#2}
+    \label{fig:#1}
+  \end{figure}
+}
+
+\newcommand{\rfig}[1]{\autoref{fig:#1}}
+\newcommand{\ralg}[1]{\autoref{alg:#1}}
+\newcommand{\rthm}[1]{\autoref{thm:#1}}
+\newcommand{\rlem}[1]{\autoref{lem:#1}}
+\newcommand{\reqn}[1]{\autoref{eqn:#1}}
+\newcommand{\rtbl}[1]{\autoref{tbl:#1}}
+\newcommand{\underlined}[1]{\underline{#1}}
+
+\algnewcommand\Null{\textsc{null }}
+\algnewcommand\algorithmicinput{\textbf{Input:}}
+\algnewcommand\Input{\item[\algorithmicinput]}
+\algnewcommand\algorithmicoutput{\textbf{Output:}}
+\algnewcommand\Output{\item[\algorithmicoutput]}
+\algnewcommand\algorithmicbreak{\textbf{break}}
+\algnewcommand\Break{\algorithmicbreak}
+\algnewcommand\algorithmiccontinue{\textbf{continue}}
+\algnewcommand\Continue{\algorithmiccontinue}
+\algnewcommand{\LeftCom}[1]{\State $\triangleright$ #1}
+
+\newtheorem{thm}{定理}[section]
+\newtheorem{lem}{引理}[section]
+
+\colorlet{shadecolor}{black!15}
+
+\theoremstyle{definition}
+\newtheorem{alg}{算法}[section]
+
+\def\thmautorefname~#1\null{定理~#1~\null}
+\def\lemautorefname~#1\null{引理~#1~\null}
+\def\algautorefname~#1\null{算法~#1~\null}
+
+\definecolor{cactusgreen}{RGB}{85, 139, 47} % 仙人掌绿
+\definecolor{golden}{RGB}{102 205 170} % 金黄
+\definecolor{orangered}{RGB}{255, 69, 0} % 橙红
+\definecolor{purple}{RGB}{221, 160, 221} % 紫色
+\definecolor{lightpurple}{RGB}{147, 112, 219} % 浅紫色
+
+\lstset{
+    language=C++, % 设置代码语言为C++
+    basicstyle=\small\ttfamily, % 设置代码的字体
+    keywordstyle=\color{blue}\bfseries, % 设置关键字的颜色为蓝色并加粗
+    commentstyle=\color{cactusgreen}, % 设置注释的颜色为仙人掌绿
+    stringstyle=\color{orangered}, % 设置字符串的颜色为橙红
+    breaklines=true, % 设置自动换行
+    numbers=left, % 设置行号位置
+    numberstyle=\tiny, % 设置行号字体大小
+    stepnumber=1, % 设置行号间隔
+    showstringspaces=false, % 不显示字符串中的空格
+    tabsize=4, % 设置制表符宽度
+    backgroundcolor=\color{gray!10}, % 设置背景颜色
+    lineskip=-1pt, % 缩小行间距
+    morekeywords=[4]{include, define, ifdef, ifndef, endif, pragma}, % 定义预处理器指令为第四类关键字
+    keywordstyle=[4]\color{magenta}\bfseries, % 设置预处理器指令的颜色为品红色并加粗
+    morekeywords=[5]{TRUE, FALSE, OK, ERROR, INFEASIBLE, OVERFLOW}, % 定义特定的大写字母为第五类关键字
+    keywordstyle=[5]\color{lightpurple}, % 设置第五类关键字的颜色为浅紫色
+    morekeywords=[6]{% 定义 cstdio 和 STL 中的常用函数为第六类关键字
+        printf, scanf, fprintf, fscanf, sprintf, sscanf,
+        puts, gets, fputs, fgets, getchar, putchar,
+        fopen, fclose, fread, fwrite, feof, ferror,
+        perror, freopen,
+        vector, list, deque, stack, queue, priority_queue,
+        set, multiset, map, multimap, unordered_set, unordered_map,
+        sort, find, count, copy, reverse, fill, transform,
+        min, swap, pair, make_pair,malloc,realloc,max,
+    },
+    keywordstyle=[6]\color{golden}, % 设置第六类关键字的颜色为金色
+    escapeinside={(*@}{@*)}, % 允许在代码中使用自定义命令
+}%本C++颜色模板设计者为wyz，根据vs studio配色设计
+
+
+%\begin{shaded}
+%	\begin{lstlisting}[caption=原代码, label=oc1]
+%	/*实验 5-1程序改错与跟踪调试题程序*/
+%	#include<stdio.h>
+	
+%	void strcate(char[], char[]);
+%	void strdelc(char[], char);
+%	int main(void)
+%	{
+%		char a[20] = "Language", b[20] = "Programming";
+%		printf("%s  %s\n", b, a);
+%		strcate(b, a);
+%		printf("%s  %s\n", b, a);
+%		strdelc(b, 'a');
+%		printf  ("%s\n",b);
+%		return 0;
+%	}
+%	
+%	void strcate(char t[], char s[])
+%	{
+%		int i = 0, j = 0;
+%		(*@\underlined{while (t[i++]);}@*)
+%		while ((t[i++] = s[j++]) != '\0');
+%	}
+%	
+%	void strdelc(char s[], char c)
+%	{
+%		int j, k;
+%		for (j = k = 0; s[j] != '\0'; j++)
+%		(*@\underlined{if (s[j] != c) s[k++] = s[j];}@*)
+%	}
+%	\end{lstlisting}
+%\end{shaded}
+
+\begin{document}
+
+\maketitle
+
+\clearpage
+
+\pagenumbering{Roman}
+
+\tableofcontents[level=2]
+
+\clearpage
+
+\pagenumbering{arabic}
+
+\section{引言}
+
+\subsection{课题背景与意义}
+
+布尔可满足性问题（SAT, Boolean Satisfiability Problem）是计算机科学与人工智能中的核心问题。其任务是：给定一个布尔公式，判断是否存在一种变量赋值能使得公式为真。作为第一个被证明为 NP-完全的问题，SAT 在理论计算机科学中具有基础地位，同时也在工程应用中发挥着重要作用。DPLL 算法作为解决 SAT 的经典方法，不仅推动了 SAT 求解的实用化，还奠定了现代 SAT 求解器的框架。
+
+DPLL 算法作为解决 SAT 问题的经典方法，它不仅在理论计算机科学中占据重要地位，更在实际应用中展现了强大价值。通过单子句传播、纯文字消除和回溯机制，DPLL 将 SAT 求解从理论走向了实践，并为后续 SAT 求解技术的发展奠定了坚实基础。可以说，DPLL 算法在 SAT 求解史上具有里程碑式的意义。
+
+在实际应用中，DPLL 的效率使得 SAT 求解能够支撑复杂的工业应用，例如芯片设计验证、模型检测与 AI 推理。它极大拓宽了 SAT 在实际问题中的应用范围。现代 SAT 求解器（如 MiniSAT、Glucose、Lingeling 等）仍然以 DPLL 框架为基础，并在此之上增加了冲突驱动子句学习（CDCL）、启发式分支选择、回溯优化等技术。这些改进都直接继承了 DPLL 的思想。
+
+\subsection{国内外研究现状}
+
+目前，DPLL算法其​的基础框架​​已相当成熟；国内外优化的重点集中于​​启发式策略​​、​​冲突分析与学习​​、​​重启​​等方面；​​并行化​​以提高计算效率并保证​​确定性​​是当前的重要课题；而​​实际应用的广泛需求​​则持续驱动着算法的改进与新方法的探索。
+
+国内研究者在DPLL算法的优化上提出了不少有特色的创新，主要集中在​​启发式策略​​、​​推理技术​​、​​算法框架​​以及​​应用结合​​等方面。
+
+\subsection{课程设计的主要研究工作}
+
+本设计要求精心设计问题中变元、文字、子句、公式等有效的物理存储结构，基于DPLL过程实现一个高效SAT求解器，对于给定的中小规模算例进行求解，输出求解结果，统计求解时间。要求具有如下功能：
+
+\begin{enumerate}
+	\item 输入输出功能：包括程序执行参数的输入，SAT算例cnf文件的读取，执行结果的输出与文件保存等。
+	\item 公式解析与验证：读取cnf算例文件，解析文件，基于一定的物理结构，建立公式的内部表示；并实现对解析正确性的验证功能，即遍历内部结构逐行输出与显示每个子句，与输入算例对比可人工判断解析功能的正确性。
+	\item DPLL过程：基于DPLL算法框架，实现SAT算例的求解（数据结构不要使用C++现有的vector等类库）。
+	\item 时间性能的测量：基于相应的时间处理函数（参考time.h），记录DPLL过程执行时间（以毫秒为单位），并作为输出信息的一部分。
+	%\item 对基本DPLL的实现进行存储结构、分支变元选取策略[1-3]等某一方面进行优化设计与实现，提供明确的性能优化率结果。优化率的计算公式为：[(t-to)/t]*100\%,其中t 为未对DPLL优化时求解基准算例的执行时间，to则为优化DPLL实现时求解同一算例的执行时间。
+	\item SAT应用：将百分号数独游戏(\%-Sudoku)问题转化为SAT问题，并集成到上面的求解器进行数独游戏求解，游戏可玩，具有一定的简单交互性。
+\end{enumerate}
+
+\newpage
+
+\section{系统需求分析与总体设计}
+
+\subsection{系统需求分析}
+
+本系统精心设计问题中变元、文字、子句、公式等有效的物理存储结构，基于DPLL过程实现一个高效SAT求解器，对于给定的中小规模算例进行求解，输出求解结果，统计求解时间，并能够很好实现以下功能：
+
+\begin{enumerate}
+	\item 输入输出功能：包括程序执行参数的输入，SAT算例cnf文件的读取，执行结果的输出与文件保存等。
+	\item 公式解析与验证：读取cnf算例文件，解析文件，基于十字链表的物理结构，建立公式的内部表示；并实现对解析正确性的验证功能，即遍历内部结构逐行输出与显示每个子句，与输入算例对比可人工判断解析功能的正确性。
+	\item DPLL过程：基于DPLL算法框架，实现SAT算例的求解。
+	\item 时间性能的测量：基于相应的时间处理函数，记录DPLL过程执行时间（以毫秒为单位），并作为输出信息的一部分。
+	\item 对基本DPLL的实现进行存储结构、分支变元选取策略等某一方面进行优化设计与实现，提供明确的性能优化率结果。优化率的计算公式为：[(t-to)/t]*100\%,其中t 为未对DPLL优化时求解基准算例的执行时间，to则为优化DPLL实现时求解同一算例的执行时间。
+	\item SAT应用：将百分号数独游戏(\%-Sudoku)问题转化为SAT问题，并集成到上面的求解器进行数独游戏求解，游戏可玩，具有一定的简单交互性，用户可以根据给出的谜面输入答案，程序会判断答案是否正确。
+\end{enumerate}
+
+本程序的处理流程如下：
+
+\subsection{系统总体设计}
+
+本系统主要由以下几个模块组成：
+
+\begin{enumerate}
+	\item 输入输出模块：负责处理程序执行参数的输入，读取SAT算例cnf文件，并将执行结果输出到控制台和文件中。
+	\item 公式解析模块：负责读取cnf算例文件，解析文件内容，基于十字链表的物理结构，建立公式的内部表示，并实现对解析正确性的验证功能。
+	\item 十字链表维护模块：提供对十字链表的基本操作函数，包括节点的创建、插入、删除和遍历等功能。
+	\item DPLL求解模块：基于DPLL算法框架，实现SAT算例的求解，包括单子句传播、纯文字消除和回溯机制等功能。
+	\item 优化设计模块：对基本DPLL的实现进行分支变元选取策略的方面的优化设计与实现，并计算性能优化率。
+	\item SAT应用模块：将百分号数独游戏(\%-Sudoku)问题转化为SAT问题，并集成到求解器中进行数独游戏求解，提供简单的交互功能。
+\end{enumerate}
+
+\section{系统详细设计}
+
+\subsection{有关数据结构的定义}
+
+\begin{shaded}
+	\begin{lstlisting}[caption=有关数据结构的定义, label=oc1]
+int boolCount;      // SAT变量数量
+int clauseCount;    // 子句数量
+char fileName[100]; // 文件名
+
+// 十字链表结构体
+struct SATNode {
+	int data;
+	SATNode* next;
+};
+
+struct SATList {
+	SATNode* head;
+	SATList* next;
+};
+
+	\end{lstlisting}
+\end{shaded}
+
+如上述代码\ref{oc1}所示，boolCount表示SAT变量数量，clauseCount表示子句数量，fileName用于存储文件名。SATNode结构体表示十字链表中的节点，包含数据域data和指向下一个节点的指针next。SATList结构体表示十字链表中的链表头，包含指向链表头节点的指针head和指向下一个链表的指针next。
+
+SATNode和SATList结构体共同构成了十字链表的数据结构，用于高效存储和操作SAT问题中的变量和子句。其中，SATNode用于表示每个变量或子句的具体信息，而SATList则用于组织这些节点，形成一个链表结构，便于遍历和管理。SATNode中的data字段存储变量或子句的具体值，next字段用于链接到下一个节点，实现链表的连接。SATList中的head字段指向链表的起始节点，next字段则用于链接到下一个链表，实现多链表的组织。
+
+\subsection{主要算法设计}
+
+\subsubsection{输入输出模块}
+
+输入输出模块负责处理程序执行参数的输入，读取SAT算例cnf文件，并将执行结果输出到控制台和文件中。
+
+\begin{shaded}
+	\begin{lstlisting}[caption=输入输出模块, label=oc2]
+int main() {
+	SATList* CNFList = nullptr;
+	SATList* lp;
+	SATNode* tp;
+	srand((unsigned)time(0));
+	clock_t start, finish;
+	double time;
+
+	int op = 1, i, result;
+	int* value;
+
+
+
+	while (op) {
+		system("cls");
+		cout << "\n\n";
+		cout << "              功能菜单\n";
+		cout << "-------------------------------------------------\n";
+		cout << "1. 读取 cnf 文件          2. 遍历输出每个子句\n";
+		cout << "3. DPLL 求解并保存        4. 百分号数独随机生成\n";
+		cout << "0. 退出\n";
+		cout << "-------------------------------------------------\n";
+		cout << "请选择你的操作 [0~4]: ";
+
+		cin >> op;
+
+		switch (op) {
+		case 1:
+			cout << "输入要读取的 cnf 文件: ";
+			cin >> fileName;
+			ReadFile(CNFList);
+			cin.ignore(); cin.get();
+			break;
+
+		case 2:
+			if (CNFList == nullptr) {
+				cout << "未导入文件\n";
+			}
+			else {
+				cout << "cnf 子句如下：\n";
+				for (lp = CNFList; lp != nullptr; lp = lp->next) {
+					for (tp = lp->head; tp != nullptr; tp = tp->next) {
+						cout << tp->data << " ";
+					}
+					cout << "\n";
+				}
+			}
+			cin.ignore(); cin.get();
+			break;
+
+		case 3:
+			if (CNFList == nullptr) {
+				cout << "未导入文件\n";
+			}
+			else {
+				cout << "请选择是否使用优化后的方案" << endl;
+				cout << "1.使用 2.不使用" << endl;
+				int us;
+				cin >> us;
+
+				value = (int*)malloc(sizeof(int) * (boolCount + 1));
+				for (i = 1; i <= boolCount; i++) value[i] = 1;
+
+				start = clock();
+				if (us == 1)
+					result = DPLL(CNFList, value);
+				else
+					result = DPLL_old(CNFList, value);
+				finish = clock();
+				if (!result) cout << "UNSAT!" << endl;
+				cout << "求解结果: " << result << "\n";
+				if (result == 1) {
+					for (i = 1; i <= boolCount; i++) {
+						cout << (value[i] == 1 ? i : -i) << " ";
+					}
+					cout << "\n";
+				}
+
+				time = (double)(finish - start) / CLOCKS_PER_SEC;
+				cout << "运行时间 = " << time * 1000 << " ms\n";
+
+				if (WriteFile(result, time, value) == 1) {
+					cout << "结果已保存至同名文件 .res\n";
+				}
+				else {
+					cout << "结果保存失败\n";
+				}
+			}
+			cin.ignore(); cin.get();
+			break;
+
+		case 4: {
+			int full[N][N] = { 0 };
+			int puzzle[N][N] = { 0 };
+
+			// 生成完整数独
+			cout << "正在生成完整数独..." << endl;
+			if (!fillGrid(full)) {
+				cout << "生成完整数独失败！" << endl;
+				cin.ignore(); cin.get();
+				break;
+			}
+			cout << "完整数独生成成功！" << endl;
+
+			// 挖洞生成题目
+			cout << "正在挖空生成谜题..." << endl;
+			generatePuzzle(full, puzzle, 35); // 35个提示数字
+
+			cout << "随机生成的百分号数独题目：" << endl;
+			//printSudoku(puzzle);
+
+			// 验证题目是否有解
+			destroyClause(CNFList);
+			sudokuToCNF(puzzle, CNFList);
+
+			int* value = (int*)malloc(sizeof(int) * MAX_VAR);
+			for (int i = 0; i < MAX_VAR; i++) value[i] = 1;
+
+			clock_t start = clock();
+			int result = DPLL(CNFList, value);
+			clock_t finish = clock();
+			double time = (double)(finish - start) / CLOCKS_PER_SEC;
+			cout << "DPLL求解时间: " << time * 1000 << " ms" << endl;
+
+			if (result) {
+				cout << "随机生成的百分号数独题目：" << endl;
+				printSudoku(puzzle);
+
+				int solved[N][N] = { 0 };
+				for (int row = 0; row < N; row++) {
+					for (int col = 0; col < N; col++) {
+						if (puzzle[row][col] != 0) {
+							solved[row][col] = puzzle[row][col];
+						}
+						else {
+							for (int num = 1; num <= 9; num++) {
+								if (value[varIndex(row, col, num)] == 1) {
+									solved[row][col] = num;
+									break;
+								}
+							}
+						}
+					}
+				}
+				cout << "是否直接查看答案ヾ(*ω*`)o" << endl;
+				cout << "1.是 2.否" << endl;
+				int fl;
+				cin >> fl;
+				if (fl == 2) {
+					cout << "请输入你的答案:" << endl;
+					int ans[9][9];
+					for (int i = 0;i < 9;i++)
+						for (int j = 0;j < 9;j++)
+							cin >> ans[i][j];
+					if (check(solved, ans)) cout << "答案正确 (*´◡`*)" << endl;
+					else cout << "答案错误(┬┬﹏┬┬)" << endl;
+				}
+				cout << "数独的唯一解：" << endl;
+				printSudoku(solved);
+				
+			}
+			else {
+				cout << "错误：生成的题目无解！" << endl;
+			}
+
+			free(value);
+			cin.ignore(); cin.get();
+		} break;
+
+
+		case 0:
+			break;
+		}
+	}
+	destroyClause(CNFList);
+	return 0;
+}
+
+	\end{lstlisting}
+\end{shaded}
+
+如上述代码\ref{oc2}所示，主要的交互输入输出功能均在main函数中实现。程序开始时，初始化相关变量和数据结构，并进入主循环，显示功能菜单供用户选择操作。根据用户输入的选项，程序执行相应的功能。
+
+输入输出模块分为四个部分：
+
+\begin{enumerate}
+	\item 读取 cnf 文件：用户输入要读取的 cnf 文件名，程序调用 ReadFile 函数读取文件内容并解析为内部数据结构。
+
+	\item 遍历输出每个子句：如果已成功导入 cnf 文件，程序遍历内部数据结构，逐行输出每个子句，供用户验证解析正确性。
+
+	\item DPLL 求解并保存：用户选择是否使用优化后的 DPLL 算法，程序调用相应的求解函数进行求解，并记录执行时间。求解结果和时间信息输出到控制台，并调用 WriteFile 函数将结果保存到文件中。
+
+	\item 百分号数独随机生成：程序生成一个完整的数独谜题，并挖空生成题目。然后将题目转换为 cnf 格式，调用 DPLL 求解器进行求解，并输出求解时间。如果题目有解，程序显示谜题并提供用户输入答案的交互功能，最后输出数独的唯一解。
+\end{enumerate}
+
+\subsubsection{公式解析模块}
+
+公式解析模块负责读取cnf算例文件，解析文件内容，基于十字链表的物理结构，建立公式的内部表示，并实现对解析正确性的验证功能，主要由ReadFile函数实现。
+
+\begin{shaded}
+	\begin{lstlisting}[caption=公式解析模块, label=oc3]
+int ReadFile(SATList*& cnf)
+{
+	// 打开文件
+	FILE* fp = fopen(fileName, "r");
+	if (!fp) {
+		printf("文件打开失败!\n");
+		return 0;
+	}
+
+	char ch;
+	// 跳过注释行，CNF 文件中以 'c' 开头的行为注释
+	while ((ch = getc(fp)) == 'c') {
+		while ((ch = getc(fp)) != '\n');  // 读到行末
+	}
+
+	// 跳回刚读到的 'p'，准备读取 "p cnf" 标识
+	ungetc(ch, fp);
+	char tmp[10];
+	fscanf(fp, "%s", tmp); // 读取 "p"
+	fscanf(fp, "%s", tmp); // 读取 "cnf"
+
+	// 读取布尔变量数和子句数
+	fscanf(fp, "%d %d", &boolCount, &clauseCount);
+
+	cnf = nullptr;           // 初始化 CNF 链表头
+	SATList* prevClause = nullptr;  // 上一个子句，用于连接链表
+
+	// 逐条读取子句
+	for (int i = 0; i < clauseCount; i++) {
+		SATList* clause = (SATList*)malloc(sizeof(SATList)); // 新建子句节点
+		clause->head = nullptr;
+		clause->next = nullptr;
+
+		SATNode* prevNode = nullptr; // 上一个文字节点，用于连接链表
+		int number;
+
+		// 读取当前子句中的文字，直到遇到 0
+		while (fscanf(fp, "%d", &number) == 1 && number != 0) {
+			SATNode* node = (SATNode*)malloc(sizeof(SATNode)); // 创建文字节点
+			node->data = number;       // 保存文字值
+			node->next = nullptr;
+
+			if (!clause->head) {
+				clause->head = node;   // 如果是第一个文字，作为子句头
+			}
+			else {
+				prevNode->next = node; // 否则连接到前一个文字节点
+			}
+			prevNode = node;            // 更新前一个节点
+		}
+
+		// 将子句加入 CNF 链表
+		if (!cnf) {
+			cnf = clause;              // 第一个子句作为链表头
+		}
+		else {
+			prevClause->next = clause; // 后续子句连接到链表
+		}
+		prevClause = clause;           // 更新上一个子句
+	}
+
+	printf("读取完毕\n");
+	fclose(fp);
+	return 1;
+}
+	\end{lstlisting}
+\end{shaded}
+
+如上述代码\ref{oc3}所示，ReadFile函数实现了对cnf文件的读取和解析。函数首先尝试打开指定的文件，如果文件打开失败则返回错误信息。接着，函数跳过文件中的注释行，直到遇到以'p'开头的行，读取布尔变量数和子句数。
+
+然后，函数逐条读取子句。对于每个子句，函数创建一个新的SATList节点，并初始化其头指针和下一个指针。接着，函数读取当前子句中的文字，直到遇到0为止。对于每个文字，函数创建一个新的SATNode节点，保存文字值，并将其连接到当前子句的链表中。
+
+最后，函数将子句加入到CNF链表中。如果是第一个子句，则将其作为链表头；否则，将其连接到前一个子句的下一个指针。函数完成所有子句的读取后，关闭文件并返回成功标志。
+
+\subsubsection{十字链表维护模块}
+
+为了更好解析子句以便执行DPLL算法，程序需要定义一些辅助函数对读入的十字链表进行维护，其中包括对十字链表进行增删操作及对子句的判断。
+
+（1）销毁链表
+
+\begin{shaded}
+	\begin{lstlisting}[caption=销毁链表, label=oc4]
+void destroyClause(SATList*& cnf)
+{
+	SATList* lp1, * lp2;
+	SATNode* tp1, * tp2;
+	for (lp1 = cnf; lp1 != NULL; lp1 = lp2)
+	{
+		lp2 = lp1->next;
+		for (tp1 = lp1->head; tp1 != NULL; tp1 = tp2)	
+		{
+			tp2 = tp1->next;
+			free(tp1);
+		}
+		free(lp1);
+	}
+	cnf = NULL;
+}	
+	\end{lstlisting}
+\end{shaded}	
+
+上述代码\ref{oc4}实现了对十字链表的销毁功能。函数destroyClause接受一个链表头参数cnf。函数通过两个嵌套的循环遍历整个链表结构，逐个释放每个节点的内存,确保没有内存泄漏。外层循环遍历每个子句链表，内层循环遍历每个子句中的文字节点。最后，将cnf指针设置为NULL，表示链表已被销毁。
+
+在较大的cnf数据集中，链表可能会占用很多内存，因此在不再需要链表时，及时调用destroyClause函数释放内存是非常重要的，若不释放内存，可能会导致malloc函数在运行过程中出现栈溢出错误。
+
+（2）判断是否为单子句
+
+\begin{shaded}
+	\begin{lstlisting}[caption=判断是否为单子句, label=oc5]
+int isUnitClause(SATNode* cnf)
+{
+	if (cnf != NULL && cnf->next == NULL)
+		return 1;
+	else
+		return 0;
+}
+	\end{lstlisting}
+\end{shaded}		
+
+上述代码\ref{oc5}实现了对单子句的判断功能。函数isUnitClause接受一个SATNode指针参数cnf，表示一个子句的头节点。函数通过检查该节点是否不为NULL且其下一个节点为NULL来判断该子句是否为单子句。如果是单子句，函数返回1；否则返回0。
+
+在DPLL函数中，单子句传播是一个重要的步骤。通过调用isUnitClause函数，可以快速判断当前子句是否为单子句，从而决定是否需要进行单子句传播操作。这有助于简化公式，减少搜索空间，提高求解效率。
+
+（3）评估子句的真假状态
+
+\begin{shaded}
+	\begin{lstlisting}[caption=评估子句的真假状态, label=oc6]
+int evaluateClause(SATNode* cnf, int v[])
+{
+	SATNode* tp = cnf;
+	while (tp != NULL)
+	{
+		if (tp->data > 0 && v[tp->data] == 1 ||
+			tp->data < 0 && v[-tp->data] == 0)
+			return 1;
+	}
+	return 0;
+}	
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc6}实现了对子句真假状态的评估功能。函数evaluateClause接受一个SATNode指针参数cnf，表示一个子句的头节点，以及一个整数数组v，表示变量的赋值状态。函数通过遍历子句中的每个文字节点，检查其对应的变量赋值是否满足子句为真。如果找到一个满足条件的文字，函数立即返回1，表示子句为真；如果遍历完所有文字后没有找到满足条件的文字，函数返回0，表示子句为假。
+
+在DPLL函数中，评估子句的真假状态是判断公式是否满足的关键步骤。通过调用evaluateClause函数，可以快速确定当前子句的状态，从而决定是否需要继续搜索或回溯。这有助于提高求解效率，避免不必要的计算。
+
+（4）删除指定的子句
+
+\begin{shaded}
+	\begin{lstlisting}[caption=删除指定的子句, label=oc7]
+int removeClause(SATList*& cnf, SATList*& root)
+{
+	SATList* lp = root;
+	if (lp == cnf) root = root->next;  //删除为头
+	else
+	{
+		while (lp != NULL && lp->next != cnf) lp = lp->next;
+		lp->next = lp->next->next;
+	}
+	free(cnf);
+	cnf = NULL;
+	return 1;
+}
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc7}实现了对指定子句的删除功能。函数removeClause接受两个参数：一个SATList指针引用cnf，表示要删除的子句节点；另一个SATList指针引用root，表示链表的头节点。函数首先检查要删除的子句是否为链表头，如果是，则将头节点更新为下一个节点。否则，函数遍历链表找到要删除的子句的前一个节点，并将其next指针指向要删除子句的下一个节点，从而将要删除的子句从链表中移除。最后，函数释放要删除子句节点的内存，并将其指针设置为NULL，返回成功标志。
+
+（5）删除指定的文字
+
+\begin{shaded}
+	\begin{lstlisting}[caption=删除指定的文字, label=oc8]
+int removeNode(SATNode*& cnf, SATNode*& head)
+{
+	SATNode* lp = head;
+	if (lp == cnf) head = head->next;  //删除为头
+	else
+	{
+		while (lp != NULL && lp->next != cnf) lp = lp->next;
+		lp->next = lp->next->next;
+	}
+	free(cnf);
+	cnf = NULL;
+	return 1;
+}
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc8}实现了对指定文字的删除功能。函数removeNode接受两个参数：一个SATNode指针引用cnf，表示要删除的文字节点；另一个SATNode指针引用head，表示子句链表的头节点。函数首先检查要删除的文字是否为链表头，如果是，则将头节点更新为下一个节点。否则，函数遍历链表找到要删除的文字的前一个节点，并将其next指针指向要删除文字的下一个节点，从而将要删除的文字从链表中移除。最后，函数释放要删除文字节点的内存，并将其指针设置为NULL，返回成功标志。
+
+（6）添加指定的子句
+
+\begin{shaded}
+	\begin{lstlisting}[caption=添加指定的子句, label=oc9]
+int addClause(SATList* cnf, SATList*& root)
+{
+	//直接插入在表头
+	if (cnf != NULL)
+	{
+		cnf->next = root;
+		root = cnf;
+		return 1;
+	}
+	return 0;
+}
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc9}实现了对子句的添加功能。函数addClause接受两个参数：一个SATList指针cnf，表示要添加的子句节点；另一个SATList指针引用root，表示链表的头节点。函数首先检查要添加的子句是否为NULL，如果不是，则将其next指针指向当前链表头，并将链表头更新为要添加的子句，从而将其插入到链表的开头。最后，函数返回成功标志。如果要添加的子句为NULL，函数返回失败标志。
+
+（7）判断是否含有空子句
+
+\begin{shaded}
+	\begin{lstlisting}[caption=判断是否含有空子句, label=oc10]
+int emptyClause(SATList* cnf)
+{
+	SATList* lp = cnf;
+	while (lp != NULL)
+	{
+		if (lp->head == NULL) return 1;
+		lp = lp->next;
+	}
+	return 0;
+}
+	\end{lstlisting}
+\end{shaded}		
+
+上述代码\ref{oc10}实现了对链表中是否含有空子句的判断功能。函数emptyClause接受一个SATList指针cnf，表示链表的头节点。函数通过遍历链表中的每个子句节点，检查其头指针是否为NULL。如果找到一个空子句，函数立即返回1，表示链表中含有空子句；如果遍历完所有子句后没有找到空子句，函数返回0，表示链表中不含空子句。	
+
+（8）复制链表
+
+\begin{shaded}
+	\begin{lstlisting}[caption=复制链表, label=oc11]
+void CopyClause(SATList*& a, SATList* b) {
+	// 初始化目标链表 a
+	a = nullptr;
+	if (b == nullptr) return;
+
+	SATList* prevClause = nullptr;  // 用于连接链表中的子句
+	SATList* currentB = b;
+
+	// 使用迭代而不是递归来避免栈溢出
+	while (currentB != nullptr) {
+		// 创建新的子句节点
+		SATList* newClause = (SATList*)malloc(sizeof(SATList));
+		if (newClause == nullptr) {
+			// 内存分配失败，清理已分配的内存
+			destroyClause(a);
+			a = nullptr;
+			return;
+		}
+
+		newClause->head = nullptr;
+		newClause->next = nullptr;
+
+		// 复制子句中的文字
+		SATNode* currentLiteral = currentB->head;
+		SATNode* prevNode = nullptr;
+
+		while (currentLiteral != nullptr) {
+			SATNode* newNode = (SATNode*)malloc(sizeof(SATNode));
+			if (newNode == nullptr) {
+				// 内存分配失败，清理已分配的内存
+				destroyClause(newClause); // 清理当前子句
+				destroyClause(a);         // 清理已复制的部分
+				a = nullptr;
+				return;
+			}
+
+			newNode->data = currentLiteral->data;
+			newNode->next = nullptr;
+
+			if (newClause->head == nullptr) {
+				newClause->head = newNode;
+			}
+			else {
+				prevNode->next = newNode;
+			}
+
+			prevNode = newNode;
+			currentLiteral = currentLiteral->next;
+		}
+
+		// 将新子句添加到目标链表
+		if (a == nullptr) {
+			a = newClause;
+		}
+		else {
+			prevClause->next = newClause;
+		}
+
+		prevClause = newClause;
+		currentB = currentB->next;
+	}
+}
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc11}实现了对链表的复制功能。函数CopyClause接受两个参数：一个SATList指针引用a，表示目标链表的头节点；另一个SATList指针b，表示源链表的头节点。函数首先初始化目标链表a为nullptr，如果源链表b为nullptr，则直接返回。接着，函数使用迭代方式遍历源链表中的每个子句节点，创建新的子句节点并复制其文字节点。对于每个文字节点，函数创建新的文字节点，并将其连接到新子句的链表中。最后，函数将新子句添加到目标链表中。函数在内存分配失败时，及时清理已分配的内存，确保没有内存泄漏。
+
+该函数使用深拷贝的方式复制链表，确保目标链表与源链表独立，修改目标链表不会影响源链表。
+
+\subsubsection{DPLL求解模块}
+
+
+
+\begin{shaded}
+	\begin{lstlisting}[caption=DPLL求解模块, label=oc12]
+int DPLL_old(SATList*& cnf, int value[])
+{
+	SATList* tp = cnf, * lp = cnf, * sp;
+	SATNode* dp;
+	int re;
+
+FIND_UNIT:
+	// 查找单子句
+	while (tp != nullptr && !isUnitClause(tp->head))
+		tp = tp->next;
+
+	if (tp != nullptr) {
+		// 单子句规则简化
+		re = tp->head->data;
+		if (re > 0) value[re] = 1;
+		else value[-re] = 0;
+
+		for (lp = cnf; lp != nullptr; lp = sp) {
+			sp = lp->next;
+			for (dp = lp->head; dp != nullptr; dp = dp->next) {
+				if (dp->data == re) {
+					removeClause(lp, cnf);
+					break;
+				}
+				if (dp->data == -re) {
+					removeNode(dp, lp->head);
+					break;
+				}
+			}
+		}
+
+		// 检查极简化后结果
+		if (cnf == nullptr) return 1;
+		if (emptyClause(cnf)) {
+			destroyClause(cnf);
+			return 0;
+		}
+		tp = cnf;
+		goto FIND_UNIT;  // 继续单子句简化
+	}
+
+	int MaxWord = 0;
+	for (lp = cnf; lp != nullptr && MaxWord == 0; lp = lp->next) {
+		for (dp = lp->head; dp != nullptr; dp = dp->next) {
+			MaxWord = dp->data > 0 ? dp->data : -dp->data; // 取第一个遇到的变量
+			if (MaxWord != 0) break;
+		}
+	}
+	if (MaxWord == 0) return 1; // 没有剩余变量，说明可满足
+
+	// 构造尝试赋值正文字分支
+	SATList* branch1 = (SATList*)malloc(sizeof(SATList));
+	branch1->head = (SATNode*)malloc(sizeof(SATNode));
+	branch1->head->data = MaxWord;
+	branch1->head->next = nullptr;
+	branch1->next = nullptr;
+
+	CopyClause(tp, cnf);
+	addClause(branch1, tp);
+
+	if (DPLL_old(tp, value) == 1) return 1;
+	destroyClause(tp);
+
+	// 构造尝试赋值负文字分支
+	SATList* branch2 = (SATList*)malloc(sizeof(SATList));
+	branch2->head = (SATNode*)malloc(sizeof(SATNode));
+	branch2->head->data = -MaxWord;
+	branch2->head->next = nullptr;
+	branch2->next = nullptr;
+
+	addClause(branch2, cnf);
+	re = DPLL_old(cnf, value);
+	destroyClause(cnf);
+	return re;
+}
+	\end{lstlisting}
+\end{shaded}
+
+上述代码\ref{oc12}实现了DPLL算法的基本求解功能。函数DPLL_old接受两个参数：一个SATList指针引用cnf，表示当前的公式链表；一个整数数组value，表示变量的赋值状态。函数通过递归方式实现DPLL算法的核心逻辑，包括单子句传播、分裂策略。
+
+函数首先查找链表中的单子句。如果找到单子句，函数根据单子句的文字值更新变量的赋值状态，并对公式进行简化。简化过程中，函数遍历公式链表，删除满足条件的子句和文字节点。简化后，函数检查公式是否为空或含有空子句，并根据结果返回相应的状态。如果公式仍然存在，函数继续查找单子句，重复上述过程。
+
+如果没有单子句，函数直接选择第一个未赋值变量进行分支搜索。函数创建两个分支：一个尝试赋值为正文字，另一个尝试赋值为负文字。对于每个分支，函数复制当前公式链表，并将选定的文字添加到公式中，然后递归调用DPLL_old函数进行求解。如果任一分支返回可满足状态，函数立即返回1；否则，函数销毁当前公式链表并返回0。
+
+函数不断递归调用自身，直到找到可满足的赋值或确定公式不可满足。函数维护value数组，记录每个变量的赋值状态，在递归完成后程序通过value数组输出最终的变量赋值结果。
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
